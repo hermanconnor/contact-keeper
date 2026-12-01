@@ -6,34 +6,7 @@ import {
   Search,
   UsersRound,
 } from "lucide-react";
-
-interface Contact {
-  initials: string;
-  name: string;
-  detail: string;
-  color: string;
-}
-
-const contacts = [
-  {
-    initials: "JM",
-    name: "Jamie Morgan",
-    detail: "Design friend · New York",
-    color: "bg-sky-100 text-sky-700",
-  },
-  {
-    initials: "AK",
-    name: "Alex Kim",
-    detail: "Work · San Francisco",
-    color: "bg-violet-100 text-violet-700",
-  },
-  {
-    initials: "RP",
-    name: "Riley Parker",
-    detail: "Family · Portland",
-    color: "bg-amber-100 text-amber-700",
-  },
-] satisfies Contact[];
+import { sampleContacts } from "@/lib/types";
 
 const ContactPreview = () => {
   return (
@@ -90,7 +63,7 @@ const ContactPreview = () => {
             </div>
 
             <div className="space-y-2">
-              {contacts.map((contact) => (
+              {sampleContacts.map((contact) => (
                 <div
                   key={contact.initials}
                   className="flex items-center gap-3 rounded-xl border border-slate-100 bg-white px-3 py-3 shadow-[0_2px_8px_-5px_rgba(15,23,42,0.15)] sm:px-4"

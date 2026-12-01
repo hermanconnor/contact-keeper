@@ -7,15 +7,18 @@ import AppLayout from "./layouts/AppLayout";
 
 const router = createBrowserRouter([
   {
-    Component: AppLayout,
     children: [
-      { index: true, Component: HomePage },
       {
         Component: PublicOnlyRoute,
         children: [
-          { path: "/register", Component: RegisterPage },
           { path: "/login", Component: LoginPage },
+          { path: "/register", Component: RegisterPage },
         ],
+      },
+
+      {
+        Component: AppLayout,
+        children: [{ index: true, Component: HomePage }],
       },
     ],
   },
