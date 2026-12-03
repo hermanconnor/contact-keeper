@@ -4,6 +4,7 @@ import LoginPage from "./features/auth/pages/LoginPage";
 import { PublicOnlyRoute } from "./features/auth/components/PublicOnlyRoute";
 import HomePage from "./pages/HomePage";
 import AppLayout from "./layouts/AppLayout";
+import ContactsPage from "./features/contacts/pages/ContactsPage";
 
 const router = createBrowserRouter([
   {
@@ -18,7 +19,12 @@ const router = createBrowserRouter([
 
       {
         Component: AppLayout,
-        children: [{ index: true, Component: HomePage }],
+        children: [
+          { index: true, Component: HomePage },
+          {
+            children: [{ path: "/contacts", Component: ContactsPage }],
+          },
+        ],
       },
     ],
   },

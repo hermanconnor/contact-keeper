@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { ArrowRight, Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { TextField } from "../components/TextField";
@@ -7,9 +8,8 @@ import { loginSchema, type LoginFormValues } from "../auth.schemas";
 import { useAuth } from "../hooks/useAuth";
 import { applyApiError } from "@/lib/formErrors";
 import AuthAside from "../components/AuthAside";
-import AuthBrand from "../components/AuthBrand";
-import { ArrowRight, Mail } from "lucide-react";
 import { PasswordField } from "../components/PasswordField";
+import { Brand } from "@/components/Brand";
 
 const LoginPage = () => {
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -41,7 +41,7 @@ const LoginPage = () => {
         className="grid w-full max-w-272 overflow-hidden rounded-[1.75rem] border border-slate-200/90 bg-white shadow-[0_28px_90px_-42px_rgba(23,59,119,0.28)] min-[900px]:grid-cols-[1.04fr_0.96fr] lg:min-h-168 lg:rounded-4xl"
       >
         <div className="flex flex-col px-5 py-7 sm:px-10 sm:py-10 xl:px-14 xl:py-12">
-          <AuthBrand />
+          <Brand />
 
           <div className="mx-auto mt-9 w-full max-w-100 sm:mt-12">
             <p className="text-xs font-bold tracking-[0.15em] text-blue-600 uppercase">

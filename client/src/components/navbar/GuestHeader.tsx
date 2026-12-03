@@ -1,20 +1,12 @@
 import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
-import { BrandMark } from "./BrandMark";
+import { Brand } from "../Brand";
 
-const Header = () => {
+export const GuestHeader = () => {
   return (
     <header className="relative z-10 border-b border-slate-200/70 bg-white/90">
       <div className="mx-auto flex h-18 max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
-        <Link
-          to="/"
-          className="group inline-flex items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
-        >
-          <BrandMark />
-          <span className="text-[1.05rem] font-bold tracking-[-0.04em] text-slate-900">
-            Contact Keeper
-          </span>
-        </Link>
+        <Brand />
 
         <nav
           aria-label="Main navigation"
@@ -54,5 +46,3 @@ const Header = () => {
     </header>
   );
 };
-
-export default Header;

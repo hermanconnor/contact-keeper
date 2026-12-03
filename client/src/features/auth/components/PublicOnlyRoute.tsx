@@ -11,17 +11,17 @@ interface LocationState {
 
 function getReturnTo(state: unknown): string {
   if (!state || typeof state !== "object") {
-    return "/";
+    return "/contacts";
   }
 
   const from = (state as LocationState).from;
 
   if (!from?.pathname || typeof from.pathname !== "string") {
-    return "/";
+    return "/contacts";
   }
 
   if (!from.pathname.startsWith("/") || from.pathname.startsWith("//")) {
-    return "/";
+    return "/contacts";
   }
 
   const search = typeof from.search === "string" ? from.search : "";
