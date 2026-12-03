@@ -5,6 +5,8 @@ import { PublicOnlyRoute } from "./features/auth/components/PublicOnlyRoute";
 import HomePage from "./pages/HomePage";
 import AppLayout from "./layouts/AppLayout";
 import ContactsPage from "./features/contacts/pages/ContactsPage";
+import { ProtectedRoute } from "./features/auth/components/ProtectedRoute";
+import { AuthGate } from "./features/auth/components/AuthGate";
 
 const router = createBrowserRouter([
   {
@@ -18,11 +20,20 @@ const router = createBrowserRouter([
       },
 
       {
-        Component: AppLayout,
+        Component: AuthGate,
         children: [
-          { index: true, Component: HomePage },
           {
-            children: [{ path: "/contacts", Component: ContactsPage }],
+            Component: AppLayout,
+            children: [
+              // Public Landing Page
+              { index: true, Component: HomePage },
+
+              // Protected Application Routes
+              {
+                Component: ProtectedRoute,
+                children: [{ path: "/contacts", Component: ContactsPage }],
+              },
+            ],
           },
         ],
       },
