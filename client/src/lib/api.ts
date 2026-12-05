@@ -1,7 +1,7 @@
-import axios, { type InternalAxiosRequestConfig } from 'axios';
-import { tokenResponseSchema } from '@/features/auth/auth.schemas';
-import { env } from './env';
-import { tokenStore } from './tokenStore';
+import axios, { type InternalAxiosRequestConfig } from "axios";
+import { tokenResponseSchema } from "@/features/auth/auth.schemas";
+import { env } from "./env";
+import { tokenStore } from "./tokenStore";
 
 export const api = axios.create({
   baseURL: env.API_URL,
@@ -29,7 +29,7 @@ export const setSessionExpiredHandler = (
 let refreshInFlight: Promise<string> | null = null;
 
 async function requestNewAccessToken(): Promise<string> {
-  const { data } = await api.post<unknown>('/auth/refresh'); // no body; the cookie is the credential
+  const { data } = await api.post<unknown>("/auth/refresh"); // no body; the cookie is the credential
   const { accessToken } = tokenResponseSchema.parse(data);
 
   tokenStore.set(accessToken);
@@ -57,7 +57,7 @@ api.interceptors.request.use((config) => {
   const token = tokenStore.get();
 
   if (token) {
-    config.headers.set('Authorization', `Bearer ${token}`);
+    config.headers.set("Authorization", `Bearer ${token}`);
   }
 
   return config;
@@ -73,7 +73,7 @@ api.interceptors.response.use(undefined, async (error: unknown) => {
   // Only an expired access token on a normal request is worth a refresh. /auth/* endpoints
   // are excluded: a 401 from login means "wrong password", and one from refresh means the
   // session is over. Each request is retried at most once.
-  const isAuthRoute = request.url?.startsWith('/auth/') ?? false;
+  const isAuthRoute = request.url?.startsWith("/auth/") ?? false;
 
   if (error.response?.status !== 401 || isAuthRoute || request._retry)
     throw error;
@@ -88,14 +88,16 @@ api.interceptors.response.use(undefined, async (error: unknown) => {
     // Only a 401 means the session is really gone. A network error or a 500 says nothing
     // about it, so the user stays logged in and the original error is surfaced.
     if (isUnauthorized(refreshError)) {
-      tokenStore.set(null);
-      onSessionExpired?.();
+      if (tokenStore.get() !== null) {
+        tokenStore.set(null);
+        onSessionExpired?.();
+      }
     }
 
     throw error;
   }
 
-  request.headers.set('Authorization', `Bearer ${token}`);
+  request.headers.set("Authorization", `Bearer ${token}`);
 
   return api(request);
 });

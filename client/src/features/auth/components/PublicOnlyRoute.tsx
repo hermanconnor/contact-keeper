@@ -34,6 +34,8 @@ export const PublicOnlyRoute = () => {
   const location = useLocation();
   const { status } = useAuth();
 
+  if (status === "loading") return null;
+
   if (status === "authenticated") {
     return <Navigate to={getReturnTo(location.state)} replace />;
   }

@@ -5,7 +5,6 @@ import { PublicOnlyRoute } from "./features/auth/components/PublicOnlyRoute";
 import HomePage from "./pages/HomePage";
 import ContactsPage from "./features/contacts/pages/ContactsPage";
 import { ProtectedRoute } from "./features/auth/components/ProtectedRoute";
-import { AuthGate } from "./features/auth/components/AuthGate";
 import RootErrorBoundary from "./components/RootErrorBoundary";
 import AppLayout from "./layouts/AppLayout";
 
@@ -23,16 +22,14 @@ const router = createBrowserRouter([
       {
         Component: AppLayout,
         children: [
-          // Public Landing Page
           { index: true, Component: HomePage },
-
-          // Protected Routes - AuthGate blocks page body if unauthenticated or server down
           {
-            Component: AuthGate,
+            Component: ProtectedRoute,
             children: [
               {
-                Component: ProtectedRoute,
-                children: [{ path: "/contacts", Component: ContactsPage }],
+                path: "/contacts",
+                Component: ContactsPage,
+                // ErrorBoundary: ContactsErrorBoundary,
               },
             ],
           },

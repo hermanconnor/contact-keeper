@@ -4,6 +4,7 @@ import { useAuth } from "@/features/auth";
 import { Brand } from "../Brand";
 import { UserMenu } from "./UserMenu";
 import { cn } from "@/lib/utils";
+import { UserMenuSkeleton } from "./UserMenuSkeleton";
 
 export const Header = () => {
   const { pathname } = useLocation();
@@ -65,15 +66,7 @@ export const Header = () => {
         <div className="flex items-center gap-2 sm:gap-3">
           {status === "loading" ? (
             /* skeleton while checking session in background */
-            <div className="h-[45.6px] w-[164.85px] animate-pulse rounded-full bg-slate-50/70">
-              <div
-                aria-hidden="true"
-                className="flex items-center gap-2 rounded-full py-1 pr-2 pl-1"
-              >
-                <div className="size-9 animate-pulse rounded-full bg-slate-200/80" />
-                <div className="hidden h-4 w-20 animate-pulse rounded-md bg-slate-200/70 sm:block" />
-              </div>
-            </div>
+            <UserMenuSkeleton />
           ) : status === "authenticated" && user ? (
             <UserMenu user={user} onLogout={logout} />
           ) : (
