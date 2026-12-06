@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
+import { Button } from "@headlessui/react";
 import { Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { TextField } from "./TextField";
 
@@ -25,7 +26,7 @@ export function PasswordField({
       type={visible ? "text" : "password"}
       startIcon={startIcon}
       endAction={
-        <button
+        <Button
           type="button"
           onClick={onToggle}
           aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
@@ -37,7 +38,7 @@ export function PasswordField({
           ) : (
             <Eye aria-hidden="true" className="size-4" />
           )}
-        </button>
+        </Button>
       }
       {...inputProps}
     />

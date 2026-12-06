@@ -3,14 +3,15 @@ import { Link } from "react-router";
 import { ArrowRight, Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { TextField } from "../components/TextField";
+import { TextField } from "../../../components/TextField";
 import { loginSchema, type LoginFormValues } from "../auth.schemas";
 import { useAuth } from "../hooks/useAuth";
 import { applyApiError } from "@/lib/formErrors";
 import AuthAside from "../components/AuthAside";
-import { PasswordField } from "../components/PasswordField";
+import { PasswordField } from "../../../components/PasswordField";
 import { Brand } from "@/components/Brand";
 import { LOGIN_META } from "@/config/seo";
+import { Button } from "@headlessui/react";
 
 const LoginPage = () => {
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -78,7 +79,6 @@ const LoginPage = () => {
                 />
 
                 <PasswordField
-                  id="password"
                   label="Password"
                   autoComplete="new-password"
                   visible={passwordVisible}
@@ -96,14 +96,14 @@ const LoginPage = () => {
                   </p>
                 )}
 
-                <button
+                <Button
                   type="submit"
                   disabled={isSubmitting}
                   className="mt-1 inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_20px_-8px_rgba(37,99,235,0.7)] transition hover:-translate-y-0.5 hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-blue-700 disabled:opacity-60"
                 >
                   {isSubmitting ? "Logging in…" : "Log in"}
                   <ArrowRight aria-hidden="true" className="size-4" />
-                </button>
+                </Button>
               </form>
 
               <p className="mt-6 text-center text-sm text-slate-600">
