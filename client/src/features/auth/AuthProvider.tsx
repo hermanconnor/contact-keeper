@@ -1,21 +1,22 @@
-import { useEffect, useReducer, useState } from 'react';
-import { AuthContext } from './auth-context';
-import type { AuthAction, AuthState } from './auth.types';
-import { authReducer } from './auth.reducer';
+import { useEffect, useReducer, useState } from "react";
+import { AuthContext } from "./auth-context";
+import type { AuthAction, AuthState } from "./auth.types";
+import { authReducer } from "./auth.reducer";
 import {
   isUnauthorized,
   refreshAccessToken,
   setSessionExpiredHandler,
-} from '@/lib/api';
+} from "@/lib/api";
 import {
   fetchCurrentUser,
   loginRequest,
   logoutRequest,
   registerRequest,
-} from './auth.api';
-import { tokenStore } from '@/lib/tokenStore';
-import { broadcastAuthEvent, subscribeToAuthEvents } from '@/lib/authChannel';
-import type { LoginInput, RegisterInput } from './auth.schemas';
+} from "./auth.api";
+import { tokenStore } from "@/lib/tokenStore";
+import { broadcastAuthEvent, subscribeToAuthEvents } from "@/lib/authChannel";
+import type { LoginInput, RegisterInput } from "./auth.schemas";
+import { queryClient } from "@/lib/queryClient";
 
 /**
  * Asks the server whether a session exists: swaps the httpOnly refresh cookie for an access
@@ -26,18 +27,18 @@ async function restoreSession(): Promise<AuthAction> {
     await refreshAccessToken();
     const currentUser = await fetchCurrentUser();
 
-    return { type: 'AUTHENTICATED', user: currentUser };
+    return { type: "AUTHENTICATED", user: currentUser };
   } catch (error) {
     // 401 means "no session" (no cookie, expired, revoked): a normal logged-out visit.
     // Anything else (offline, server waking up) says nothing about the session, so don't
     // pretend the user is logged out and bounce them to the login page.
     return isUnauthorized(error)
-      ? { type: 'UNAUTHENTICATED' }
-      : { type: 'RESTORE_FAILED' };
+      ? { type: "UNAUTHENTICATED" }
+      : { type: "RESTORE_FAILED" };
   }
 }
 
-export const initialAuthState: AuthState = { status: 'loading', user: null };
+export const initialAuthState: AuthState = { status: "loading", user: null };
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [state, dispatch] = useReducer(authReducer, initialAuthState);
@@ -50,7 +51,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     restoreSession().then((action) => {
       if (ignore) return;
 
-      if (action.type !== 'AUTHENTICATED') {
+      if (action.type !== "AUTHENTICATED") {
         tokenStore.set(null);
       }
 
@@ -68,8 +69,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // session is gone (revoked elsewhere, expired, password changed on another device).
   useEffect(() => {
     setSessionExpiredHandler(() => {
-      dispatch({ type: 'UNAUTHENTICATED' });
-      broadcastAuthEvent({ type: 'LOGGED_OUT' }); // every tab shares this session
+      dispatch({ type: "UNAUTHENTICATED" });
+      queryClient.clear();
+      broadcastAuthEvent({ type: "LOGGED_OUT" }); // every tab shares this session
     });
 
     return () => {
@@ -80,9 +82,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // Other tabs. Handlers here never broadcast again, so tabs can't echo each other forever.
   useEffect(() => {
     return subscribeToAuthEvents((message) => {
-      if (message.type === 'LOGGED_OUT') {
+      if (message.type === "LOGGED_OUT") {
         tokenStore.set(null);
-        dispatch({ type: 'UNAUTHENTICATED' });
+        dispatch({ type: "UNAUTHENTICATED" });
+        queryClient.clear();
         return;
       }
 
@@ -90,8 +93,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       // Pick it up (this also corrects a tab still showing a previous user). Only a success
       // is applied: no spinner, and a hiccup can never knock this tab out of a good session.
       restoreSession().then((action) => {
-        if (action.type === 'AUTHENTICATED') {
+        if (action.type === "AUTHENTICATED") {
           dispatch(action);
+          queryClient.invalidateQueries();
         }
       });
     });
@@ -101,16 +105,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const { accessToken, user } = await registerRequest(values);
 
     tokenStore.set(accessToken);
-    dispatch({ type: 'AUTHENTICATED', user });
-    broadcastAuthEvent({ type: 'LOGGED_IN' });
+    dispatch({ type: "AUTHENTICATED", user });
+    broadcastAuthEvent({ type: "LOGGED_IN" });
   }
 
   async function login(values: LoginInput) {
     const { accessToken, user } = await loginRequest(values);
 
     tokenStore.set(accessToken);
-    dispatch({ type: 'AUTHENTICATED', user });
-    broadcastAuthEvent({ type: 'LOGGED_IN' });
+    dispatch({ type: "AUTHENTICATED", user });
+    broadcastAuthEvent({ type: "LOGGED_IN" });
   }
 
   async function logout() {
@@ -119,12 +123,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     await logoutRequest();
 
     tokenStore.set(null);
-    dispatch({ type: 'UNAUTHENTICATED' });
-    broadcastAuthEvent({ type: 'LOGGED_OUT' });
+    dispatch({ type: "UNAUTHENTICATED" });
+    queryClient.clear();
+    broadcastAuthEvent({ type: "LOGGED_OUT" });
   }
 
   function retrySessionRestore() {
-    dispatch({ type: 'RESTORE_STARTED' });
+    dispatch({ type: "RESTORE_STARTED" });
     setRestoreAttempt((attempt) => attempt + 1);
   }
 

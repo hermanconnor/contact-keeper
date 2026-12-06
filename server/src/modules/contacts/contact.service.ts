@@ -37,6 +37,9 @@ export interface ContactPage {
   };
 }
 
+// Case-insensitive, language-aware ordering: "alex" sorts next to "Alex", not after "Zoe".
+const NAME_COLLATION = { locale: 'en', strength: 2 } as const;
+
 export async function listContacts(
   userId: string,
   query: ListContactsQuery,
@@ -56,6 +59,7 @@ export async function listContacts(
 
   const [contacts, total] = await Promise.all([
     Contact.find(filter)
+      .collation(NAME_COLLATION)
       .sort(SORTS[sort])
       .skip((page - 1) * limit)
       .limit(limit)

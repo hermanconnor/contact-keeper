@@ -40,6 +40,11 @@ const contactSchema = new Schema(
   { timestamps: true },
 );
 
+contactSchema.index(
+  { user: 1, name: 1, _id: 1 },
+  { collation: { locale: 'en', strength: 2 } },
+);
+
 export type ContactType = InferSchemaType<typeof contactSchema>;
 export type ContactDoc = HydratedDocument<ContactType>;
 
