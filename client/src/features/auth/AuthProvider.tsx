@@ -133,9 +133,39 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setRestoreAttempt((attempt) => attempt + 1);
   }
 
+  /**
+   * Applies the new access token and refreshes user state after a password change,
+   * then broadcasts to other tabs to restore their active session.
+   */
+  async function applyPasswordChangeSession(accessToken: string) {
+    tokenStore.set(accessToken);
+    const currentUser = await fetchCurrentUser();
+    dispatch({ type: "AUTHENTICATED", user: currentUser });
+    broadcastAuthEvent({ type: "LOGGED_IN" });
+  }
+
+  /**
+   * Clears in-memory auth state, query cache, and broadcasts logout to other tabs
+   * when the current user deletes their account.
+   */
+  function completeAccountDeletion() {
+    tokenStore.set(null);
+    dispatch({ type: "UNAUTHENTICATED" });
+    queryClient.clear();
+    broadcastAuthEvent({ type: "LOGGED_OUT" });
+  }
+
   return (
     <AuthContext
-      value={{ ...state, login, register, logout, retrySessionRestore }}
+      value={{
+        ...state,
+        login,
+        register,
+        logout,
+        applyPasswordChangeSession,
+        completeAccountDeletion,
+        retrySessionRestore,
+      }}
     >
       {children}
     </AuthContext>
