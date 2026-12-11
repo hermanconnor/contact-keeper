@@ -7,6 +7,7 @@ import ContactsPage from "./features/contacts/pages/ContactsPage";
 import { ProtectedRoute } from "./features/auth/components/ProtectedRoute";
 import RootErrorBoundary from "./components/RootErrorBoundary";
 import AppLayout from "./layouts/AppLayout";
+import AccountPage from "./features/account/pages/AccountPage";
 
 const router = createBrowserRouter([
   {
@@ -26,11 +27,8 @@ const router = createBrowserRouter([
           {
             Component: ProtectedRoute,
             children: [
-              {
-                path: "/contacts",
-                Component: ContactsPage,
-                // ErrorBoundary: ContactsErrorBoundary,
-              },
+              { path: "/contacts", Component: ContactsPage },
+              { path: "/account", Component: AccountPage },
             ],
           },
         ],

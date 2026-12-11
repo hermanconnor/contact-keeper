@@ -135,7 +135,7 @@ const RootErrorBoundary = () => {
         className="pointer-events-none absolute -top-16 -right-5 size-52 rounded-full border border-blue-200/60"
       />
 
-      <div className="relative mx-auto w-full max-w-2xl px-5 py-16 text-center sm:px-8 sm:py-20">
+      <div className="relative mx-auto w-full max-w-6xl px-5 py-16 text-center sm:px-8 sm:py-20">
         <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-rose-50 text-rose-700 shadow-sm shadow-rose-100/60">
           <TriangleAlert
             aria-hidden="true"

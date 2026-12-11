@@ -37,6 +37,15 @@ export const changePasswordSchema = z
     path: ["newPassword"],
   });
 
+export const changePasswordFormSchema = changePasswordSchema
+  .extend({
+    confirmPassword: z.string().min(1, "Please confirm your new password"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "New passwords must match",
+    path: ["confirmPassword"],
+  });
+
 export const deleteAccountSchema = z.object({
   password: z.string().min(1, "Password is required").max(128),
 });
@@ -55,3 +64,5 @@ export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 export type ChangePasswordResponse = z.infer<
   typeof changePasswordResponseSchema
 >;
+
+export type ChangePasswordFormValues = z.infer<typeof changePasswordFormSchema>;
